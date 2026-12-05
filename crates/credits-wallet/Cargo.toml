@@ -1,0 +1,12 @@
+[package]
+name = "credits-wallet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+xcr-tui = { path = "../../../xcr-tui" }
+
+[lints]
+workspace = true
