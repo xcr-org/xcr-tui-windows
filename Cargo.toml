@@ -1,15 +1,14 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/credits-wallet",
-    "crates/credits-node",
+    "crates/xcr-tui-wallet",
+    "crates/xcr-tui-node",
 ]
 
 [workspace.package]
 edition = "2024"
 license = "Apache-2.0"
 version = "0.1.0"
-publish = false
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

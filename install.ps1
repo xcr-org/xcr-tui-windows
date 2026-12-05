@@ -1,4 +1,4 @@
-# Install credits-wallet.exe and credits-node.exe for the current user.
+# Install xcr-tui-wallet.exe and xcr-tui-node.exe for the current user.
 # Writes the user PATH and CREDITS_HOME under HKCU:\Environment. No elevation.
 
 [CmdletBinding()]
@@ -131,7 +131,7 @@ function Send-EnvironmentSettingChange {
 function Resolve-InstallPrefix {
     param([Parameter(Mandatory = $true)][string]$Requested)
     if ([string]::IsNullOrWhiteSpace($Requested)) {
-        throw "Prefix is empty. Pass -Prefix with the directory that should hold credits-wallet.exe and credits-node.exe."
+        throw "Prefix is empty. Pass -Prefix with the directory that should hold xcr-tui-wallet.exe and xcr-tui-node.exe."
     }
     $full = $Requested
     if (-not [System.IO.Path]::IsPathRooted($full)) {
@@ -143,9 +143,9 @@ function Resolve-InstallPrefix {
 function Invoke-ReleaseBuild {
     Push-Location -LiteralPath $RepoRoot
     try {
-        & cargo build --release -p credits-wallet -p credits-node
+        & cargo build --release -p xcr-tui-wallet -p xcr-tui-node
         if ($LASTEXITCODE -ne 0) {
-            throw "cargo build --release -p credits-wallet -p credits-node failed with exit code $LASTEXITCODE."
+            throw "cargo build --release -p xcr-tui-wallet -p xcr-tui-node failed with exit code $LASTEXITCODE."
         }
     } finally {
         Pop-Location
@@ -155,8 +155,8 @@ function Invoke-ReleaseBuild {
 function Copy-ReleasePrograms {
     param([Parameter(Mandatory = $true)][string]$InstallPrefix)
     $releaseDir = Join-Path $RepoRoot 'target\release'
-    $walletBuilt = Join-Path $releaseDir 'credits-wallet.exe'
-    $nodeBuilt = Join-Path $releaseDir 'credits-node.exe'
+    $walletBuilt = Join-Path $releaseDir 'xcr-tui-wallet.exe'
+    $nodeBuilt = Join-Path $releaseDir 'xcr-tui-node.exe'
     $missing = @()
     if (-not (Test-Path -LiteralPath $walletBuilt)) {
         $missing += $walletBuilt
@@ -165,13 +165,20 @@ function Copy-ReleasePrograms {
         $missing += $nodeBuilt
     }
     if ($missing.Count -gt 0) {
-        throw ("Missing release program(s): " + ($missing -join '; ') + ". Expected credits-wallet.exe and credits-node.exe in target\release. Build them from this repository, or omit -SkipBuild.")
+        throw ("Missing release program(s): " + ($missing -join '; ') + ". Expected xcr-tui-wallet.exe and xcr-tui-node.exe in target\release. Build them from this repository, or omit -SkipBuild.")
     }
     if (-not (Test-Path -LiteralPath $InstallPrefix)) {
         New-Item -ItemType Directory -Path $InstallPrefix -Force | Out-Null
     }
-    Copy-Item -LiteralPath $walletBuilt -Destination (Join-Path $InstallPrefix 'credits-wallet.exe') -Force
-    Copy-Item -LiteralPath $nodeBuilt -Destination (Join-Path $InstallPrefix 'credits-node.exe') -Force
+    Copy-Item -LiteralPath $walletBuilt -Destination (Join-Path $InstallPrefix 'xcr-tui-wallet.exe') -Force
+    Copy-Item -LiteralPath $nodeBuilt -Destination (Join-Path $InstallPrefix 'xcr-tui-node.exe') -Force
+    foreach ($earlier in @('credits-wallet.exe', 'credits-node.exe')) {
+        $old = Join-Path $InstallPrefix $earlier
+        if (Test-Path -LiteralPath $old) {
+            Remove-Item -LiteralPath $old -Force
+            Write-Host "Removed the earlier program $old."
+        }
+    }
 }
 
 function Update-UserPath {
@@ -195,31 +202,34 @@ function Update-UserPath {
 }
 
 function Ensure-CreditsHome {
-    param([Parameter(Mandatory = $true)][string]$Home)
+    param([Parameter(Mandatory = $true)][string]$CreditsDirectory)
     $existing = Get-UserEnvironmentRaw -Name 'CREDITS_HOME'
     if (-not [string]::IsNullOrWhiteSpace($existing)) {
         Write-Host "CREDITS_HOME is already set."
         return
     }
-    Set-UserEnvironmentRaw -Name 'CREDITS_HOME' -Value $Home -Kind String
-    Write-Host "Set CREDITS_HOME to $Home."
+    Set-UserEnvironmentRaw -Name 'CREDITS_HOME' -Value $CreditsDirectory -Kind String
+    Write-Host "Set CREDITS_HOME to $CreditsDirectory."
 }
 
 function Stop-InstalledNode {
     param([Parameter(Mandatory = $true)][string]$InstallPrefix)
-    $nodeExe = Join-Path $InstallPrefix 'credits-node.exe'
+    $nodeExe = Join-Path $InstallPrefix 'xcr-tui-node.exe'
+    if (-not (Test-Path -LiteralPath $nodeExe)) {
+        $nodeExe = Join-Path $InstallPrefix 'credits-node.exe'
+    }
     if (-not (Test-Path -LiteralPath $nodeExe)) {
         return
     }
     & $nodeExe stop
     if ($LASTEXITCODE -ne 0) {
-        Write-Warning "credits-node stop exited with code $LASTEXITCODE. Continuing uninstall."
+        Write-Warning "xcr-tui-node stop exited with code $LASTEXITCODE. Continuing uninstall."
     }
 }
 
 function Remove-InstalledPrograms {
     param([Parameter(Mandatory = $true)][string]$InstallPrefix)
-    foreach ($name in @('credits-wallet.exe', 'credits-node.exe')) {
+    foreach ($name in @('xcr-tui-wallet.exe', 'xcr-tui-node.exe', 'credits-wallet.exe', 'credits-node.exe')) {
         $installed = Join-Path $InstallPrefix $name
         if (Test-Path -LiteralPath $installed) {
             Remove-Item -LiteralPath $installed -Force
@@ -237,16 +247,16 @@ function Install-CreditsTextPrograms {
     }
     Copy-ReleasePrograms -InstallPrefix $installPrefix
     Update-UserPath -InstallPrefix $installPrefix -Action Add | Out-Null
-    Ensure-CreditsHome -Home $CreditsHome
+    Ensure-CreditsHome -CreditsDirectory $CreditsHome
     Send-EnvironmentSettingChange
-    Write-Host "Installed credits-wallet.exe and credits-node.exe to $installPrefix."
-    Write-Host "credits-wallet and credits-node are on PATH."
-    Write-Host "Closing the credits-node window does not stop the node. credits-node stop does."
+    Write-Host "Installed xcr-tui-wallet.exe and xcr-tui-node.exe to $installPrefix."
+    Write-Host "xcr-tui-wallet and xcr-tui-node are on PATH."
+    Write-Host "Closing the xcr-tui-node window does not stop the node. xcr-tui-node stop does."
     if ($StartNode) {
-        $nodeExe = Join-Path $installPrefix 'credits-node.exe'
+        $nodeExe = Join-Path $installPrefix 'xcr-tui-node.exe'
         & $nodeExe start
         if ($LASTEXITCODE -ne 0) {
-            throw "credits-node start failed with exit code $LASTEXITCODE."
+            throw "xcr-tui-node start failed with exit code $LASTEXITCODE."
         }
     }
 }
