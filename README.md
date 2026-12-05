@@ -21,7 +21,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -StartNode
 
 `-StartNode` runs `credits-node start` after the copy. That command returns after spawning the node.
 
-Closing the credits-node window leaves the node running so the computer keeps getting paid. `credits-node stop` ends it.
+Closing the credits-node window leaves the node running so the computer keeps getting paid. `credits-node stop` ends it. The node pays its own wallet until you choose Pay this wallet in `credits-wallet`, then stop the node and start it again.
 
 ## Uninstall
 
