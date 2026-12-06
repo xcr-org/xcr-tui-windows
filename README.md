@@ -2,10 +2,10 @@
 
 Windows package for the Credits text apps. One installer, two programs:
 
-- `xcr-tui-wallet.exe` is the wallet: create, restore, address, balance, send.
-- `xcr-tui-node.exe` is the node.
+- `xcr-tui-wallet.exe` is the wallet: interactive menu (sealed with an 8+ character passphrase), plus `address` and `balance`.
+- `xcr-tui-node.exe` is the node: interactive menu, plus `start`, `stop`, `status`, and `run`.
 
-Both binaries are thin. Shared behaviour is the `xcr-tui` crate beside this repo (`../xcr-tui`), which needs the `xcr-core` checkout at `../xcr-core`. That crate detaches the node (no console window, its own process group, and a breakaway from the job when Windows allows it) so the node keeps running after the window closes.
+Both binaries are thin. Shared behaviour is the `xcr-tui` crate beside this repo (`../xcr-tui`), which pins `xcr-org/xcr-immutable` and `xcr-org/xcr-core` in its `Cargo.toml` (or uses sibling `../xcr-immutable` and `../xcr-core` checkouts when patched locally). That crate detaches the node (no console window, its own process group, and a breakaway from the job when Windows allows it) so the node keeps running after the window closes.
 
 ## Install
 

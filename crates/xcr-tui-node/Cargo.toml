@@ -6,7 +6,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-xcr-tui = { path = "../../../xcr-tui" }
+xcr-tui = { git = "https://github.com/xcr-org/xcr-tui.git", rev = "e3e9e864207b032a9d51e10b3e2b26504a7f123f" }
 
 [lints]
 workspace = true
